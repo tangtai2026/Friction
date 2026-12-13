@@ -71,6 +71,13 @@ class FrictionRepository(private val helper: FrictionDbHelper) {
         helper.writableDatabase.delete("friction_logs", "id = ?", arrayOf(id.toString()))
     }
 
+    fun updateLogMinutes(id: Long, minutes: Int) {
+        helper.writableDatabase.update(
+            "friction_logs", ContentValues().apply { put("minutes", minutes) },
+            "id = ?", arrayOf(id.toString())
+        )
+    }
+
     private fun ItemDraft.toValues(): ContentValues = ContentValues().apply {
         put("title", title.trim())
         put("category", category)

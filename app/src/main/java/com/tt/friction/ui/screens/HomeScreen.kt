@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,9 +59,10 @@ import com.tt.friction.ui.components.formatMinutes
 import com.tt.friction.ui.components.formatTime
 import com.tt.friction.ui.theme.Green
 import com.tt.friction.ui.theme.GreenContainer
-import com.tt.friction.ui.theme.Ink
 import com.tt.friction.ui.theme.categoryColor
 import com.tt.friction.ui.theme.categoryContainer
+import com.tt.friction.ui.theme.onGreenContainer
+import com.tt.friction.ui.theme.greenContainer
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -71,6 +73,7 @@ fun HomeScreen(
     snackbarHostState: SnackbarHostState,
     onLog: suspend (FrictionItem) -> Long,
     onUndo: suspend (Long) -> Unit,
+    onEditLog: suspend (FrictionLog, Int) -> Unit,
     onSave: suspend (FrictionItem?, ItemDraft) -> Unit,
     onDelete: suspend (Long) -> Unit,
 ) {
@@ -99,7 +102,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            ScreenHeader("Friction") {
+            ScreenHeader("摩擦记录") {
                 CircleIconButton(Icons.Default.Add, "新建摩擦") {
                     editorTarget = null
                     showEditor = true
@@ -135,7 +138,7 @@ fun HomeScreen(
             }
         }
 
-        item { SectionTitle("最近记录") }
+        item { SectionTitle("最近记录", if (logs.isEmpty()) null else "点某条记录可以修改时长") }
         if (logs.isEmpty()) {
             item {
                 Text(
@@ -151,6 +154,7 @@ fun HomeScreen(
                     title = titleOf[log.itemId] ?: "已删除的事项",
                     category = categoryOf[log.itemId] ?: "其他",
                     onDelete = onDelete,
+                    onEditLog = onEditLog,
                 )
             }
         }
@@ -192,7 +196,7 @@ private fun StatCard(title: String, stat: SpanStat, caption: String, modifier: M
         Text(
             text = "${stat.minutes}",
             style = MaterialTheme.typography.displaySmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text("分钟", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
@@ -202,12 +206,12 @@ private fun StatCard(title: String, stat: SpanStat, caption: String, modifier: M
 
 @Composable
 private fun EmptyItems(onAdd: () -> Unit) {
-    FrictionCard(containerColor = GreenContainer) {
+    FrictionCard(containerColor = greenContainer()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Info, contentDescription = null, tint = Green)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("还没有摩擦事项", style = MaterialTheme.typography.titleSmall, color = Ink)
+                Text("还没有摩擦事项", style = MaterialTheme.typography.titleSmall, color = onGreenContainer())
                 Text(
                     "先把反复浪费你时间的事情加进来，以后一键就能记录。",
                     style = MaterialTheme.typography.bodySmall,
@@ -248,7 +252,7 @@ private fun FrictionChip(
             Text(
                 text = formatMinutes(item.defaultMinutes),
                 style = MaterialTheme.typography.labelLarge,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.End,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -257,10 +261,18 @@ private fun FrictionChip(
 }
 
 @Composable
-private fun LogRow(log: FrictionLog, title: String, category: String, onDelete: suspend (Long) -> Unit) {
+private fun LogRow(
+    log: FrictionLog,
+    title: String,
+    category: String,
+    onDelete: suspend (Long) -> Unit,
+    onEditLog: suspend (FrictionLog, Int) -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val onInk = MaterialTheme.colorScheme.onSurface
-    Surface(shape = RoundedCornerShape(16.dp), color = categoryContainer(category)) {
+    var editing by remember { mutableStateOf(false) }
+
+    Surface(shape = RoundedCornerShape(16.dp), color = categoryContainer(category), onClick = { editing = true }) {
         Row(Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = onInk)
@@ -279,5 +291,34 @@ private fun LogRow(log: FrictionLog, title: String, category: String, onDelete: 
                 )
             }
         }
+    }
+
+    if (editing) {
+        var minutes by remember { mutableStateOf(log.minutes) }
+        AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text("这次用了多久？") },
+            text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StepButton("−", enabled = minutes > 5, onClick = { minutes -= 5 })
+                    Text(
+                        text = "$minutes 分钟",
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                    )
+                    StepButton("+", enabled = minutes < 240, onClick = { minutes += 5 })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch { onEditLog(log, minutes) }
+                    editing = false
+                }) { Text("保存", color = Green) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editing = false }) { Text("取消") }
+            },
+        )
     }
 }

@@ -67,6 +67,7 @@ class FrictionUiTest {
                 snackbarHostState = SnackbarHostState(),
                 onLog = { 1L },
                 onUndo = {},
+                onEditLog = { _, _ -> },
                 onSave = { _, _ -> },
                 onDelete = {},
             )
@@ -89,6 +90,7 @@ class FrictionUiTest {
                     1L
                 },
                 onUndo = {},
+                onEditLog = { _, _ -> },
                 onSave = { _, _ -> },
                 onDelete = {},
             )
@@ -108,6 +110,7 @@ class FrictionUiTest {
                 snackbarHostState = host,
                 onLog = { 1L },
                 onUndo = {},
+                onEditLog = { _, _ -> },
                 onSave = { _, _ -> },
                 onDelete = {},
             )
@@ -117,6 +120,30 @@ class FrictionUiTest {
             rule.onAllNodesWithText("已记录", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("撤销").assertIsDisplayed()
+    }
+
+    @Test
+    fun home_tapLog_editsItsMinutes() {
+        var changed: Pair<Long, Int>? = null
+        val logs = listOf(FrictionLog(7, mail.id, 15, System.currentTimeMillis()))
+        show {
+            HomeScreen(
+                items = listOf(mail),
+                logs = logs,
+                snackbarHostState = SnackbarHostState(),
+                onLog = { 1L },
+                onUndo = {},
+                onEditLog = { log, minutes -> changed = log.id to minutes },
+                onSave = { _, _ -> },
+                onDelete = {},
+            )
+        }
+        rule.onAllNodesWithText("整理邮件")[1].performClick()
+        rule.onNodeWithText("这次用了多久？").assertIsDisplayed()
+        rule.onNodeWithText("+").performClick()
+        rule.onNodeWithText("保存").performClick()
+        rule.waitUntil(5_000) { changed != null }
+        assertEquals(7L to 20, changed)
     }
 
     @Test
@@ -214,6 +241,7 @@ class FrictionUiTest {
                 snackbarHostState = SnackbarHostState(),
                 onLog = { 1L },
                 onUndo = {},
+                onEditLog = { _, _ -> },
                 onSave = { _, _ -> },
                 onDelete = {},
             )

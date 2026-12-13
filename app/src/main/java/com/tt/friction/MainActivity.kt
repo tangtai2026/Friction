@@ -36,7 +36,6 @@ import com.tt.friction.ui.screens.InsightsScreen
 import com.tt.friction.ui.theme.FrictionTheme
 import com.tt.friction.ui.theme.Green
 import com.tt.friction.ui.theme.GreenContainer
-import com.tt.friction.ui.theme.Ink
 import com.tt.friction.ui.theme.InkSoft
 
 class MainActivity : ComponentActivity() {
@@ -79,7 +78,7 @@ fun FrictionApp(viewModel: FrictionViewModel) {
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = GreenContainer,
                             selectedIconColor = Green,
-                            selectedTextColor = Ink,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
                             unselectedIconColor = InkSoft,
                             unselectedTextColor = InkSoft,
                         ),
@@ -96,6 +95,7 @@ fun FrictionApp(viewModel: FrictionViewModel) {
                     snackbarHostState = snackbarHostState,
                     onLog = { viewModel.log(it.id, it.defaultMinutes) },
                     onUndo = { viewModel.deleteLog(it) },
+                onEditLog = { log, minutes -> viewModel.updateLogMinutes(log.id, minutes) },
                     onSave = viewModel::saveItem,
                     onDelete = viewModel::deleteItem,
                 )

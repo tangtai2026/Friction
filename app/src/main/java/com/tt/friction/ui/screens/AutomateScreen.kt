@@ -41,9 +41,9 @@ import com.tt.friction.ui.components.ScreenHeader
 import com.tt.friction.ui.components.SectionTitle
 import com.tt.friction.ui.components.formatMinutes
 import com.tt.friction.ui.theme.Green
-import com.tt.friction.ui.theme.GreenContainer
 import com.tt.friction.ui.theme.GreenDark
-import com.tt.friction.ui.theme.Ink
+import com.tt.friction.ui.theme.onGreenContainer
+import com.tt.friction.ui.theme.greenContainer
 import kotlinx.coroutines.launch
 
 /** 本周至少浪费这么多分钟、发生这么多次，就值得优先自动化。 */
@@ -74,11 +74,11 @@ fun AutomateScreen(
     ) {
         item { ScreenHeader("自动化") }
         item {
-            FrictionCard(Modifier.fillMaxWidth(), containerColor = GreenContainer) {
-                Text("每周可回收", style = MaterialTheme.typography.titleSmall, color = Ink)
+            FrictionCard(Modifier.fillMaxWidth(), containerColor = greenContainer()) {
+                Text("每周可回收", style = MaterialTheme.typography.titleSmall, color = onGreenContainer())
                 Spacer(Modifier.height(4.dp))
                 Text("$reclaimable", style = MaterialTheme.typography.displaySmall, color = GreenDark)
-                Text("分钟", style = MaterialTheme.typography.labelLarge, color = Ink)
+                Text("分钟", style = MaterialTheme.typography.labelLarge, color = onGreenContainer())
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "已标记「可自动化」的摩擦，本周共花掉这么多时间。把它们交给脚本或 AI，就能省回来。",

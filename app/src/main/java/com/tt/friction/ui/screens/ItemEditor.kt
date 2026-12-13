@@ -186,7 +186,7 @@ fun ItemEditorSheet(
 }
 
 @Composable
-private fun StepButton(symbol: String, enabled: Boolean, onClick: () -> Unit) {
+fun StepButton(symbol: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(40.dp)

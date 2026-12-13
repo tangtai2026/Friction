@@ -59,6 +59,9 @@ class FrictionViewModel(application: Application) : AndroidViewModel(application
 
     suspend fun deleteLog(id: Long) = mutate { repository.deleteLog(id) }
 
+    /** 修改某一次发生的实际耗时。 */
+    suspend fun updateLogMinutes(id: Long, minutes: Int) = mutate { repository.updateLogMinutes(id, minutes) }
+
     private suspend fun mutate(block: FrictionRepository.() -> Unit) = withContext(Dispatchers.IO) {
         repository.block()
         refresh()
